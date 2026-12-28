@@ -14,9 +14,10 @@ const DATO_INDEX_FILE = path.join(DATO_DIR, "index.txt");
 function ensureDataFiles() {
   initializeDataDir();
   fs.mkdirSync(DATO_DIR, { recursive: true });
-  for (const file of [CURRENT_FILE, SONGS_FILE, ARTISTS_FILE, DATO_INDEX_FILE]) {
+  for (const file of [CURRENT_FILE, SONGS_FILE, ARTISTS_FILE]) {
     if (!fs.existsSync(file)) fs.writeFileSync(file, "", "utf8");
   }
+  syncDatoIndex();
 }
 
 function slugify(value) {
@@ -83,23 +84,32 @@ function writeJsonFile(file, data) {
   fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n", "utf8");
 }
 
-// Lokal (maskinens) kalenderdato, så "dagens" fil matcher det en dansk
-// lytter ville opfatte som "i dag" frem for UTC-datoen.
 function dateKey(isoString) {
-  const d = new Date(isoString);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Copenhagen",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date(isoString));
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
-function updateDatoIndex(dateStr) {
+function syncDatoIndex() {
+  const dates = fs.readdirSync(DATO_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /^\d{4}-\d{2}-\d{2}\.txt$/.test(entry.name))
+    .map((entry) => entry.name.slice(0, -4))
+    .sort().reverse();
   const existing = readJsonFile(DATO_INDEX_FILE, []);
-  if (!existing.includes(dateStr)) {
-    existing.push(dateStr);
-    existing.sort().reverse();
-    writeJsonFile(DATO_INDEX_FILE, existing);
+  if (!Array.isArray(existing) || JSON.stringify(existing) !== JSON.stringify(dates) || !fs.existsSync(DATO_INDEX_FILE)) {
+    writeJsonFile(DATO_INDEX_FILE, dates);
   }
+}
+
+function ensureDatoFile(dateStr) {
+  const file = path.join(DATO_DIR, `${dateStr}.txt`);
+  if (!fs.existsSync(file)) fs.closeSync(fs.openSync(file, "a"));
+  syncDatoIndex();
 }
 
 class ArchiveState {
@@ -170,7 +180,7 @@ class ArchiveState {
 
     const dateStr = dateKey(detectedAt);
     const datoFile = path.join(DATO_DIR, `${dateStr}.txt`);
-    const isNewDatoFile = !fs.existsSync(datoFile);
+    ensureDatoFile(dateStr);
     appendJsonLine(datoFile, {
       time: detectedAt,
       startedAt: startedAt || null,
@@ -180,14 +190,13 @@ class ArchiveState {
       title,
       premiere: isNewSong
     });
-    if (isNewDatoFile) updateDatoIndex(dateStr);
-
     return { songId, artistId, isNewSong };
   }
 }
 
 let state = null;
 let isPolling = false;
+const pollingStatus = { lastAttempt: null, lastSuccess: null, lastError: null };
 
 function splitArtistTitle(rawArtist, rawTitle) {
   let artist = (rawArtist || "").trim();
@@ -203,11 +212,15 @@ function splitArtistTitle(rawArtist, rawTitle) {
 }
 
 async function pollOnce(streamUrl) {
-  if (!state) state = new ArchiveState();
   if (isPolling) return; // undgå overlappende kørsler hvis et kald er langsomt
   isPolling = true;
+  pollingStatus.lastAttempt = new Date().toISOString();
   try {
+    if (!state) state = new ArchiveState();
+    ensureDatoFile(dateKey(pollingStatus.lastAttempt));
     const track = await fetchCurrentTrack(streamUrl);
+    pollingStatus.lastSuccess = new Date().toISOString();
+    pollingStatus.lastError = null;
     const { artist, title } = splitArtistTitle(track.artist, track.title);
     if (!artist && !title) return; // stream offline / ingen metadata endnu
 
@@ -259,7 +272,8 @@ async function pollOnce(streamUrl) {
     state.persistCurrent();
     console.log(`[arkivet] ${isNewSong ? "PREMIERE" : "Spiller"}: ${artist} - ${title}`);
   } catch (err) {
-    console.warn(`[arkivet] Kunne ikke hente metadata: ${err.message}`);
+    pollingStatus.lastError = err.message;
+    console.warn(`[arkivet] Polling eller lagring fejlede: ${err.message}`);
   } finally {
     isPolling = false;
   }
@@ -270,4 +284,8 @@ function startPolling(streamUrl, intervalMs) {
   return setInterval(() => pollOnce(streamUrl), intervalMs);
 }
 
-module.exports = { startPolling, pollOnce, slugify, makeArtistId, makeSongId };
+function getPollingStatus() {
+  return { ...pollingStatus };
+}
+
+module.exports = { startPolling, pollOnce, slugify, makeArtistId, makeSongId, getPollingStatus };

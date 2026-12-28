@@ -111,6 +111,7 @@ test("initialiserer, skriver og serverer arkivet fra datamappen uden at overskri
     assert.ok(status.body.includes(path.join(dir, "songs.txt")));
     assert.match(status.body, /Test Artist/);
     assert.match(status.body, /Test Song/);
+    assert.match(status.body, /Seneste hentede metadata:/);
     assert.doesNotMatch((await request(first.port, "/")).body, /renderstatus/);
 
     const songsFile = path.join(dir, "songs.txt");
