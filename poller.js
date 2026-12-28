@@ -3,8 +3,8 @@
 const fs = require("fs");
 const path = require("path");
 const { fetchCurrentTrack } = require("./radioking");
+const { DATA_DIR, initializeDataDir } = require("./data-dir");
 
-const DATA_DIR = path.join(__dirname, "data");
 const DATO_DIR = path.join(DATA_DIR, "dato");
 const CURRENT_FILE = path.join(DATA_DIR, "current.txt");
 const SONGS_FILE = path.join(DATA_DIR, "songs.txt");
@@ -12,6 +12,7 @@ const ARTISTS_FILE = path.join(DATA_DIR, "artists.txt");
 const DATO_INDEX_FILE = path.join(DATO_DIR, "index.txt");
 
 function ensureDataFiles() {
+  initializeDataDir();
   fs.mkdirSync(DATO_DIR, { recursive: true });
   for (const file of [CURRENT_FILE, SONGS_FILE, ARTISTS_FILE, DATO_INDEX_FILE]) {
     if (!fs.existsSync(file)) fs.writeFileSync(file, "", "utf8");

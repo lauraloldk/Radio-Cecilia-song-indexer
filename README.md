@@ -16,6 +16,22 @@ selve indekseringen sker i Node-processen, så serveren skal køre.)
 
 Vil du bruge en anden port: `$env:PORT = 8080; npm start`.
 
+## Hosting på Render
+
+Tilføj en persistent disk til webservicen med mount path `/var/data`. Når
+Render sætter miljøvariablen `RENDER=true`, læser og skriver både polleren og
+dashboardet arkivet på denne disk. Uden en persistent disk overlever data
+ikke nødvendigvis genstart eller deploy; Render kræver en disk-understøttende
+serviceplan.
+
+Første gang en tom datamappe bruges, kopieres de medfølgende filer fra
+`data/` dertil. En mappe med eksisterende indhold overskrives ikke. Data fra
+en tidligere Render-deploy uden persistent disk skal kopieres manuelt til
+disken, hvis de skal bevares.
+
+Lokalt bruges fortsat `data/`. Miljøvariablen `DATA_DIR` kan valgfrit sættes
+til en anden mappe og har forrang, også på Render.
+
 ## Hvordan det virker
 
 - **`config.js`** — delt konfiguration for både server og dashboard. Her
@@ -29,6 +45,7 @@ Vil du bruge en anden port: `$env:PORT = 8080; npm start`.
   dato-fil, og afgør om en sang har "premiere".
 - **`server.js`** — statisk filserver for dashboardet (`playlist.html`,
   `app.js`, `style.css`, `data/*`) og starter polling-loopet.
+- **`data-dir.js`** — vælger og initialiserer den fælles datamappe.
 - **`app.js` / `style.css`** — selve dashboardet (single-page app med
   hash-routing: Nu spiller, Sange, Kunstnere, Dato-arkiv).
 
