@@ -4,6 +4,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const config = require("./config.js");
+const { DATA_DIR, initializeDataDir } = require("./data-dir");
 const { startPolling } = require("./poller");
 
 const ROOT_DIR = __dirname;
@@ -20,15 +21,32 @@ const MIME_TYPES = {
 };
 
 function safeJoin(base, requestPath) {
-  const decoded = decodeURIComponent(requestPath.split("?")[0]);
-  const resolved = path.normalize(path.join(base, decoded));
-  if (!resolved.startsWith(base)) return null; // bloker path traversal (../)
+  const resolved = path.resolve(base, "." + (requestPath.startsWith("/") ? requestPath : "/" + requestPath));
+  const relative = path.relative(base, resolved);
+  if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) return null;
   return resolved;
 }
 
+initializeDataDir();
+
 const server = http.createServer((req, res) => {
-  const urlPath = req.url === "/" ? "/playlist.html" : req.url;
-  const filePath = safeJoin(ROOT_DIR, urlPath);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(req.url.split("?")[0]);
+  } catch (err) {
+    if (!(err instanceof URIError)) throw err;
+    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Ugyldig sti");
+    return;
+  }
+  if (pathname === "/") pathname = "/playlist.html";
+  if (pathname !== "/data" && !pathname.startsWith("/data/")) {
+    pathname = path.posix.normalize(pathname);
+  }
+  const isDataPath = pathname === "/data" || pathname.startsWith("/data/");
+  const filePath = isDataPath
+    ? safeJoin(DATA_DIR, pathname.slice("/data".length))
+    : safeJoin(ROOT_DIR, pathname);
   if (!filePath) {
     res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Ugyldig sti");
@@ -50,7 +68,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Radio Arkivet kører på http://localhost:${PORT}`);
+  console.log(`Radio Arkivet kører på http://localhost:${server.address().port}`);
   console.log(`Overvåger RadioKing-stream: ${config.stream}`);
   startPolling(config.stream, config.pollIntervalMs);
 });
