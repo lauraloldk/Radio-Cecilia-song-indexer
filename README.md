@@ -33,7 +33,8 @@ Lokalt bruges fortsat `data/`. Miljøvariablen `DATA_DIR` kan valgfrit sættes
 til en anden mappe og har forrang, også på Render.
 
 Debugsiden `/renderstatus/` viser den aktuelle sti til `songs.txt` og alle
-gemte sange. Den viser også læsefejl og ugyldige linjer. Siden er ikke med
+gemte sange samt seneste polling og eventuelle fejl. Den viser også læsefejl
+og ugyldige linjer. Siden er ikke med
 i menuen, men er offentlig og kræver ikke login; den viser ikke, om mappen
 faktisk er monteret på en persistent disk.
 
@@ -67,6 +68,14 @@ nemme at læse både for mennesker og for dashboardets JavaScript.
 - `dato/YYYY-MM-DD.txt` — kronologisk log over *alle* afspilninger den dag
   (inkl. gentagelser), hver linje markeret med `"premiere": true/false`.
 - `dato/index.txt` — liste over alle dage der findes en logfil for.
+
+En datofil oprettes ved første polling på dagen, også hvis der endnu ikke er
+registreret sange. Datoen følger dansk tid (`Europe/Copenhagen`) uanset
+serverens tidszone. Datoindekset genopbygges ud fra de eksisterende datofiler.
+Hvis RadioKing ikke kan kontaktes, vil der ikke blive registreret afspilninger;
+se `/renderstatus/` og serverloggen for fejl. Et kald til RadioKing afbrydes
+efter 15 sekunder, så polling kan forsøges igen. Manglende historiske
+afspilninger kan ikke genskabes automatisk.
 
 Sange identificeres som `kunstner-id__sang-id` (begge "slugificeret"), så to
 forskellige kunstneres sange med samme titel aldrig bliver regnet som én og

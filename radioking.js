@@ -31,7 +31,10 @@ function getTrackEndpoint(streamUrl) {
 
 async function fetchCurrentTrack(streamUrl) {
   const endpoint = getTrackEndpoint(streamUrl);
-  const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
+  const response = await fetch(endpoint, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(15000)
+  });
   if (!response.ok) {
     throw new Error(`RadioKing API svarede ${response.status} ${response.statusText}`);
   }

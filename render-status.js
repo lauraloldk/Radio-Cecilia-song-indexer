@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { DATA_DIR } = require("./data-dir");
+const { getPollingStatus } = require("./poller");
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => (
@@ -13,6 +14,7 @@ function escapeHtml(value) {
 function renderStatus(res) {
   const file = path.join(DATA_DIR, "songs.txt");
   fs.readFile(file, "utf8", (err, text) => {
+    const polling = getPollingStatus();
     let content;
     let status = 200;
     if (err) {
@@ -56,6 +58,9 @@ function renderStatus(res) {
 <title>Renderstatus — Radio Arkivet</title><link rel="stylesheet" href="/style.css"></head>
 <body><header class="topbar"><h1>Renderstatus (debug)</h1></header>
 <main><div class="card"><p>Sangfil: <code>${escapeHtml(file)}</code></p>
+<p>Seneste polling: ${escapeHtml(polling.lastAttempt || "Ingen endnu")}<br>
+Seneste hentede metadata: ${escapeHtml(polling.lastSuccess || "Ingen endnu")}<br>
+Seneste fejl: ${escapeHtml(polling.lastError || "Ingen")}</p>
 <p><a href="/renderstatus/">Opdater</a></p>${content}</div></main></body></html>`);
   });
 }
