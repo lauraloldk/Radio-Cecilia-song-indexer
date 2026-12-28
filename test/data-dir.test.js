@@ -105,6 +105,29 @@ test("initialiserer, skriver og serverer arkivet fra datamappen uden at overskri
     assert.match(fs.readFileSync(path.join(dir, "current.txt"), "utf8"), /Test Song/);
     const dates = JSON.parse(fs.readFileSync(path.join(dir, "dato", "index.txt"), "utf8"));
     assert.ok(dates.some((date) => fs.readFileSync(path.join(dir, "dato", `${date}.txt`), "utf8").includes("Test Song")));
+
+    const status = await request(first.port, "/renderstatus/?test=1");
+    assert.equal(status.status, 200);
+    assert.ok(status.body.includes(path.join(dir, "songs.txt")));
+    assert.match(status.body, /Test Artist/);
+    assert.match(status.body, /Test Song/);
+    assert.doesNotMatch((await request(first.port, "/")).body, /renderstatus/);
+
+    const songsFile = path.join(dir, "songs.txt");
+    fs.writeFileSync(songsFile, '{"artist":"<script>","title":"A & B","playCount":2}\ninvalid\n');
+    const invalid = await request(first.port, "/renderstatus");
+    assert.match(invalid.body, /&lt;script&gt;/);
+    assert.match(invalid.body, /A &amp; B/);
+    assert.match(invalid.body, /Ugyldige poster på linje: 2/);
+    assert.doesNotMatch(invalid.body, /<script>/);
+
+    fs.writeFileSync(songsFile, "");
+    assert.match((await request(first.port, "/renderstatus/")).body, /Ingen sange i filen/);
+    fs.unlinkSync(songsFile);
+    const missing = await request(first.port, "/renderstatus/");
+    assert.equal(missing.status, 500);
+    assert.match(missing.body, /Kunne ikke læse sangfilen/);
+    fs.writeFileSync(songsFile, songs.body);
   } finally {
     await stopServer(first.child);
   }

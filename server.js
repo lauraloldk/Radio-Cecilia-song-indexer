@@ -6,6 +6,7 @@ const path = require("path");
 const config = require("./config.js");
 const { DATA_DIR, initializeDataDir } = require("./data-dir");
 const { startPolling } = require("./poller");
+const { renderStatus } = require("./render-status");
 
 const ROOT_DIR = __dirname;
 const PORT = process.env.PORT || 3000;
@@ -42,6 +43,10 @@ const server = http.createServer((req, res) => {
   if (pathname === "/") pathname = "/playlist.html";
   if (pathname !== "/data" && !pathname.startsWith("/data/")) {
     pathname = path.posix.normalize(pathname);
+  }
+  if (pathname === "/renderstatus" || pathname === "/renderstatus/") {
+    renderStatus(res);
+    return;
   }
   const isDataPath = pathname === "/data" || pathname.startsWith("/data/");
   const filePath = isDataPath

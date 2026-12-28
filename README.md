@@ -32,6 +32,11 @@ disken, hvis de skal bevares.
 Lokalt bruges fortsat `data/`. Miljøvariablen `DATA_DIR` kan valgfrit sættes
 til en anden mappe og har forrang, også på Render.
 
+Debugsiden `/renderstatus/` viser den aktuelle sti til `songs.txt` og alle
+gemte sange. Den viser også læsefejl og ugyldige linjer. Siden er ikke med
+i menuen, men er offentlig og kræver ikke login; den viser ikke, om mappen
+faktisk er monteret på en persistent disk.
+
 ## Hvordan det virker
 
 - **`config.js`** — delt konfiguration for både server og dashboard. Her
