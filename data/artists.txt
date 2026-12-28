@@ -1,0 +1,85 @@
+{"id":"zz-top","name":"ZZ Top","firstSeen":"2026-12-27T16:41:49.016Z","lastSeen":"2026-12-27T16:41:49.016Z","playCount":1}
+{"id":"kim-carnes","name":"Kim Carnes","firstSeen":"2026-12-27T16:45:05.359Z","lastSeen":"2026-12-27T16:45:05.359Z","playCount":1}
+{"id":"ukendt-kunstner","name":"","firstSeen":"2026-12-27T16:47:25.424Z","lastSeen":"2026-12-28T19:00:02.334Z","playCount":28}
+{"id":"celine-dion","name":"Celine Dion","firstSeen":"2026-12-27T16:47:35.437Z","lastSeen":"2026-12-27T16:47:35.437Z","playCount":1}
+{"id":"halberg-larsen","name":"Halberg Larsen","firstSeen":"2026-12-27T16:52:35.552Z","lastSeen":"2026-12-27T16:52:35.552Z","playCount":1}
+{"id":"climie-fisher","name":"Climie Fisher","firstSeen":"2026-12-27T16:56:05.706Z","lastSeen":"2026-12-27T16:56:05.706Z","playCount":1}
+{"id":"annie-lennox","name":"Annie Lennox","firstSeen":"2026-12-27T17:02:25.880Z","lastSeen":"2026-12-27T17:02:25.880Z","playCount":1}
+{"id":"toto","name":"Toto","firstSeen":"2026-12-27T17:06:16.062Z","lastSeen":"2026-12-27T17:06:16.062Z","playCount":1}
+{"id":"chris-isaak","name":"Chris Isaak","firstSeen":"2026-12-27T17:10:26.174Z","lastSeen":"2026-12-27T17:10:26.174Z","playCount":1}
+{"id":"the-cardigans","name":"The Cardigans","firstSeen":"2026-12-27T17:15:06.383Z","lastSeen":"2026-12-27T17:15:06.383Z","playCount":1}
+{"id":"rihanna","name":"Rihanna","firstSeen":"2026-12-27T17:18:36.519Z","lastSeen":"2026-12-27T17:18:36.519Z","playCount":1}
+{"id":"robbie-williams","name":"Robbie Williams","firstSeen":"2026-12-27T17:22:46.770Z","lastSeen":"2026-12-28T16:34:07.357Z","playCount":2}
+{"id":"lars-hug","name":"Lars H.U.G.","firstSeen":"2026-12-27T17:29:06.103Z","lastSeen":"2026-12-28T00:51:19.099Z","playCount":2}
+{"id":"irene-cara","name":"Irene Cara","firstSeen":"2026-12-27T17:30:52.770Z","lastSeen":"2026-12-27T17:30:52.770Z","playCount":1}
+{"id":"nico-vinz","name":"Nico & Vinz","firstSeen":"2026-12-27T17:33:52.845Z","lastSeen":"2026-12-27T17:33:52.845Z","playCount":1}
+{"id":"billy-idol","name":"Billy Idol","firstSeen":"2026-12-27T17:37:53.041Z","lastSeen":"2026-12-27T17:37:53.041Z","playCount":1}
+{"id":"the-traveling-wilburys","name":"The Traveling Wilburys","firstSeen":"2026-12-27T17:42:23.204Z","lastSeen":"2026-12-27T17:42:23.204Z","playCount":1}
+{"id":"spagna","name":"Spagna","firstSeen":"2026-12-27T17:45:23.323Z","lastSeen":"2026-12-27T17:45:23.323Z","playCount":1}
+{"id":"sixpence-none-the-richer","name":"Sixpence None the Richer","firstSeen":"2026-12-27T17:49:33.487Z","lastSeen":"2026-12-28T17:39:30.251Z","playCount":2}
+{"id":"the-beautiful-south","name":"The Beautiful South","firstSeen":"2026-12-27T17:53:23.712Z","lastSeen":"2026-12-28T16:56:48.413Z","playCount":2}
+{"id":"burhan-g-medina","name":"Burhan G & Medina","firstSeen":"2026-12-27T17:56:53.861Z","lastSeen":"2026-12-27T17:56:53.861Z","playCount":1}
+{"id":"eric-carmen","name":"Eric Carmen","firstSeen":"2026-12-27T18:02:24.098Z","lastSeen":"2026-12-27T18:02:24.098Z","playCount":1}
+{"id":"chris-rea","name":"Chris Rea","firstSeen":"2026-12-27T18:06:14.299Z","lastSeen":"2026-12-27T18:06:14.299Z","playCount":1}
+{"id":"madonna","name":"Madonna","firstSeen":"2026-12-27T18:10:14.667Z","lastSeen":"2026-12-27T18:10:14.667Z","playCount":1}
+{"id":"sinead-oconnor","name":"Sinead O'Connor","firstSeen":"2026-12-27T18:15:24.995Z","lastSeen":"2026-12-27T18:15:24.995Z","playCount":1}
+{"id":"boston","name":"Boston","firstSeen":"2026-12-27T18:19:55.296Z","lastSeen":"2026-12-27T18:19:55.296Z","playCount":1}
+{"id":"taylor-dayne","name":"Taylor Dayne","firstSeen":"2026-12-27T18:24:25.336Z","lastSeen":"2026-12-27T18:24:25.336Z","playCount":1}
+{"id":"jonas-brothers","name":"Jonas Brothers","firstSeen":"2026-12-27T18:28:25.617Z","lastSeen":"2026-12-27T18:28:25.617Z","playCount":1}
+{"id":"paul-simon","name":"Paul Simon","firstSeen":"2026-12-27T18:31:25.690Z","lastSeen":"2026-12-27T18:31:25.690Z","playCount":1}
+{"id":"philip-bailey","name":"Philip Bailey","firstSeen":"2026-12-27T18:36:05.960Z","lastSeen":"2026-12-27T18:36:05.960Z","playCount":1}
+{"id":"rupert-holmes","name":"Rupert Holmes","firstSeen":"2026-12-27T18:40:56.138Z","lastSeen":"2026-12-27T18:40:56.138Z","playCount":1}
+{"id":"phil-collins","name":"Phil Collins","firstSeen":"2026-12-27T18:44:36.297Z","lastSeen":"2026-12-27T18:44:36.297Z","playCount":1}
+{"id":"jermaine-stewart","name":"Jermaine Stewart","firstSeen":"2026-12-27T18:49:06.483Z","lastSeen":"2026-12-27T18:49:06.483Z","playCount":1}
+{"id":"imagine-dragons","name":"Imagine Dragons","firstSeen":"2026-12-28T00:53:59.162Z","lastSeen":"2026-12-28T00:53:59.162Z","playCount":1}
+{"id":"kelly-clarkson","name":"Kelly Clarkson","firstSeen":"2026-12-28T00:56:59.274Z","lastSeen":"2026-12-28T00:56:59.274Z","playCount":1}
+{"id":"fleetwood-mac","name":"Fleetwood Mac","firstSeen":"2026-12-28T15:22:54.095Z","lastSeen":"2026-12-28T15:22:54.095Z","playCount":1}
+{"id":"the-temptations","name":"The Temptations","firstSeen":"2026-12-28T15:26:04.168Z","lastSeen":"2026-12-28T15:26:04.168Z","playCount":1}
+{"id":"boy-meets-girl","name":"Boy Meets Girl","firstSeen":"2026-12-28T15:28:44.299Z","lastSeen":"2026-12-28T15:28:44.299Z","playCount":1}
+{"id":"lukas-graham-mickey-guyton","name":"Lukas Graham & Mickey Guyton","firstSeen":"2026-12-28T15:33:04.555Z","lastSeen":"2026-12-28T15:33:04.555Z","playCount":1}
+{"id":"guns-n-roses","name":"Guns N' Roses","firstSeen":"2026-12-28T15:36:04.663Z","lastSeen":"2026-12-28T15:36:04.663Z","playCount":1}
+{"id":"nikolaj-piloterne","name":"Nikolaj & Piloterne","firstSeen":"2026-12-28T15:42:04.956Z","lastSeen":"2026-12-28T15:42:04.956Z","playCount":1}
+{"id":"giorgio-moroder-phil-oakey","name":"Giorgio Moroder & Phil Oakey","firstSeen":"2026-12-28T15:45:15.087Z","lastSeen":"2026-12-28T15:45:15.087Z","playCount":1}
+{"id":"maria-montell","name":"Maria Montell","firstSeen":"2026-12-28T15:48:55.227Z","lastSeen":"2026-12-28T15:48:55.227Z","playCount":1}
+{"id":"bryan-adams","name":"Bryan Adams","firstSeen":"2026-12-28T15:53:45.420Z","lastSeen":"2026-12-28T15:53:45.420Z","playCount":1}
+{"id":"uro-feat-mekdes","name":"URO feat. Mekdes","firstSeen":"2026-12-28T15:57:35.589Z","lastSeen":"2026-12-28T15:57:35.589Z","playCount":1}
+{"id":"uncle-kracker","name":"Uncle Kracker","firstSeen":"2026-12-28T16:02:35.837Z","lastSeen":"2026-12-28T16:02:35.837Z","playCount":1}
+{"id":"maggie-reilly","name":"Maggie Reilly","firstSeen":"2026-12-28T16:06:06.027Z","lastSeen":"2026-12-28T16:06:06.027Z","playCount":1}
+{"id":"mike-the-mechanics","name":"Mike + The Mechanics","firstSeen":"2026-12-28T16:09:46.219Z","lastSeen":"2026-12-28T16:09:46.219Z","playCount":1}
+{"id":"john-mellencamp","name":"John Mellencamp","firstSeen":"2026-12-28T16:14:16.431Z","lastSeen":"2026-12-28T16:14:16.431Z","playCount":1}
+{"id":"ed-sheeran","name":"Ed Sheeran","firstSeen":"2026-12-28T16:18:56.677Z","lastSeen":"2026-12-28T16:18:56.677Z","playCount":1}
+{"id":"chris-de-burgh","name":"Chris de Burgh","firstSeen":"2026-12-28T16:22:16.792Z","lastSeen":"2026-12-28T16:22:16.792Z","playCount":1}
+{"id":"the-cars","name":"The Cars","firstSeen":"2026-12-28T16:26:26.995Z","lastSeen":"2026-12-28T16:26:26.995Z","playCount":1}
+{"id":"belinda-carlisle","name":"Belinda Carlisle","firstSeen":"2026-12-28T16:30:27.175Z","lastSeen":"2026-12-28T16:30:27.175Z","playCount":1}
+{"id":"rasmus-seebach","name":"Rasmus Seebach","firstSeen":"2026-12-28T16:38:47.553Z","lastSeen":"2026-12-28T16:38:47.553Z","playCount":1}
+{"id":"george-ezra","name":"George Ezra","firstSeen":"2026-12-28T16:42:37.731Z","lastSeen":"2026-12-28T16:42:37.731Z","playCount":1}
+{"id":"diana-ross","name":"Diana Ross","firstSeen":"2026-12-28T16:45:57.892Z","lastSeen":"2026-12-28T16:45:57.892Z","playCount":1}
+{"id":"kim-wilde","name":"Kim Wilde","firstSeen":"2026-12-28T16:49:18.042Z","lastSeen":"2026-12-28T16:49:18.042Z","playCount":1}
+{"id":"meredith-brooks","name":"Meredith Brooks","firstSeen":"2026-12-28T16:52:58.247Z","lastSeen":"2026-12-28T16:52:58.247Z","playCount":1}
+{"id":"dodo-the-dodos","name":"Dodo & The Dodos","firstSeen":"2026-12-28T17:02:38.672Z","lastSeen":"2026-12-28T17:02:38.672Z","playCount":1}
+{"id":"chicago","name":"Chicago","firstSeen":"2026-12-28T17:07:18.854Z","lastSeen":"2026-12-28T17:07:18.854Z","playCount":1}
+{"id":"pnk","name":"P!nk","firstSeen":"2026-12-28T17:10:59.035Z","lastSeen":"2026-12-28T17:10:59.035Z","playCount":1}
+{"id":"tina-turner","name":"Tina Turner","firstSeen":"2026-12-28T17:13:39.150Z","lastSeen":"2026-12-28T18:56:22.143Z","playCount":2}
+{"id":"m-people","name":"M People","firstSeen":"2026-12-28T17:17:39.375Z","lastSeen":"2026-12-28T17:17:39.375Z","playCount":1}
+{"id":"wet-wet-wet","name":"Wet Wet Wet","firstSeen":"2026-12-28T17:21:59.545Z","lastSeen":"2026-12-28T17:21:59.545Z","playCount":1}
+{"id":"teddy-swims","name":"Teddy Swims","firstSeen":"2026-12-28T17:25:39.751Z","lastSeen":"2026-12-28T17:25:39.751Z","playCount":1}
+{"id":"rem","name":"R.E.M.","firstSeen":"2026-12-28T17:28:29.890Z","lastSeen":"2026-12-28T17:28:29.890Z","playCount":1}
+{"id":"queen","name":"Queen","firstSeen":"2026-12-28T17:32:40.099Z","lastSeen":"2026-12-28T17:32:40.099Z","playCount":1}
+{"id":"tøsedrengene","name":"Tøsedrengene","firstSeen":"2026-12-28T17:36:20.192Z","lastSeen":"2026-12-28T17:36:20.192Z","playCount":1}
+{"id":"mel-kim","name":"Mel & Kim","firstSeen":"2026-12-28T17:42:40.333Z","lastSeen":"2026-12-28T17:42:40.333Z","playCount":1}
+{"id":"marvin-gaye","name":"Marvin Gaye","firstSeen":"2026-12-28T17:47:50.599Z","lastSeen":"2026-12-28T17:47:50.599Z","playCount":1}
+{"id":"men-at-work","name":"Men at Work","firstSeen":"2026-12-28T17:51:10.735Z","lastSeen":"2026-12-28T17:51:10.735Z","playCount":1}
+{"id":"bruce-channel","name":"Bruce Channel","firstSeen":"2026-12-28T17:54:20.887Z","lastSeen":"2026-12-28T17:54:20.887Z","playCount":1}
+{"id":"thomas-helmig","name":"Thomas Helmig","firstSeen":"2026-12-28T17:56:41.014Z","lastSeen":"2026-12-28T17:56:41.014Z","playCount":1}
+{"id":"michael-jackson","name":"Michael Jackson","firstSeen":"2026-12-28T18:02:03.860Z","lastSeen":"2026-12-28T18:02:03.860Z","playCount":1}
+{"id":"dolly-parton","name":"Dolly Parton","firstSeen":"2026-12-28T18:06:44.067Z","lastSeen":"2026-12-28T18:06:44.067Z","playCount":1}
+{"id":"miley-cyrus","name":"Miley Cyrus","firstSeen":"2026-12-28T18:12:46.381Z","lastSeen":"2026-12-28T18:12:46.381Z","playCount":1}
+{"id":"robert-plant","name":"Robert Plant","firstSeen":"2026-12-28T18:13:06.359Z","lastSeen":"2026-12-28T18:13:06.359Z","playCount":1}
+{"id":"eagle-eye-cherry","name":"Eagle-Eye Cherry","firstSeen":"2026-12-28T18:16:52.535Z","lastSeen":"2026-12-28T18:16:52.535Z","playCount":1}
+{"id":"kim-larsen","name":"Kim Larsen","firstSeen":"2026-12-28T18:20:12.677Z","lastSeen":"2026-12-28T18:20:12.677Z","playCount":1}
+{"id":"roachford","name":"Roachford","firstSeen":"2026-12-28T18:23:32.770Z","lastSeen":"2026-12-28T18:23:32.770Z","playCount":1}
+{"id":"kenny-loggins","name":"Kenny Loggins","firstSeen":"2026-12-28T18:26:42.846Z","lastSeen":"2026-12-28T18:26:42.846Z","playCount":1}
+{"id":"sam-smith","name":"Sam Smith","firstSeen":"2026-12-28T18:30:33.032Z","lastSeen":"2026-12-28T18:30:33.032Z","playCount":1}
+{"id":"u2","name":"U2","firstSeen":"2026-12-28T18:33:13.096Z","lastSeen":"2026-12-28T18:33:13.096Z","playCount":1}
+{"id":"texas","name":"Texas","firstSeen":"2026-12-28T18:54:02.121Z","lastSeen":"2026-12-28T18:54:02.121Z","playCount":1}
+{"id":"yazz","name":"Yazz","firstSeen":"2026-12-28T19:02:32.431Z","lastSeen":"2026-12-28T19:02:32.431Z","playCount":1}

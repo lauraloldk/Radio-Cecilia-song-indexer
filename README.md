@@ -1,1 +1,54 @@
-# Radio-Cecilia-song-indexer
+# Radio Arkivet — Radio Cecilia
+
+Automatisk playliste-arkiv for Radio Cecilia. En lille Node.js-server poller
+RadioKing-streamens metadata hvert 10. sekund, indekserer sange/kunstnere og
+viser det hele i et dashboard (`playlist.html`).
+
+## Kom i gang
+
+```powershell
+npm start
+```
+
+Åbn derefter <http://localhost:3000> i browseren. (Du kan ikke bare åbne
+`playlist.html` direkte som en fil — dashboardet henter data over HTTP, og
+selve indekseringen sker i Node-processen, så serveren skal køre.)
+
+Vil du bruge en anden port: `$env:PORT = 8080; npm start`.
+
+## Hvordan det virker
+
+- **`config.js`** — delt konfiguration for både server og dashboard. Her
+  står RadioKing stream-URL'en (`stream`) og hvor ofte der polles
+  (`pollIntervalMs`, default 10000 ms). Skift radiostation ved kun at ændre
+  denne ene fil.
+- **`radioking.js`** — udleder RadioKings offentlige "now playing"-endpoint
+  ud fra stream-URL'en og henter aktuelt spor derfra.
+- **`poller.js`** — selve arkiv-logikken: sammenligner nyt spor med
+  `data/current.txt`, opretter/opdaterer kunstnere, sange og dagens
+  dato-fil, og afgør om en sang har "premiere".
+- **`server.js`** — statisk filserver for dashboardet (`playlist.html`,
+  `app.js`, `style.css`, `data/*`) og starter polling-loopet.
+- **`app.js` / `style.css`** — selve dashboardet (single-page app med
+  hash-routing: Nu spiller, Sange, Kunstnere, Dato-arkiv).
+
+## Datafiler (`data/`)
+
+Alle filer er tekstfiler med én JSON-post pr. linje (JSON Lines), så de er
+nemme at læse både for mennesker og for dashboardets JavaScript.
+
+- `current.txt` — ét JSON-objekt: hvad der spiller lige nu.
+- `songs.txt` — én linje pr. **unik** sang (kunstner + titel), med
+  `playCount`, `firstSeen` (= premieretidspunkt), `lastSeen` og en liste
+  `plays` med alle tidspunkter sangen er blevet spillet.
+- `artists.txt` — én linje pr. kunstner, med samlet afspilningsantal.
+- `dato/YYYY-MM-DD.txt` — kronologisk log over *alle* afspilninger den dag
+  (inkl. gentagelser), hver linje markeret med `"premiere": true/false`.
+- `dato/index.txt` — liste over alle dage der findes en logfil for.
+
+Sange identificeres som `kunstner-id__sang-id` (begge "slugificeret"), så to
+forskellige kunstneres sange med samme titel aldrig bliver regnet som én og
+samme sang.
+
+Jingler/stations-ID (RadioKings `forced_title`) opdaterer "Nu spiller" men
+indekseres ikke som rigtige sange.

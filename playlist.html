@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>Radio Cecilia — Radio Arkivet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <!-- Delt konfiguration (bl.a. RadioKing stream-URL'en) - se config.js -->
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>📻 Radio Arkivet</h1>
+    <nav>
+      <a href="#/" data-section="nu">Nu spiller</a>
+      <a href="#/sange" data-section="sange">Sange</a>
+      <a href="#/kunstnere" data-section="kunstnere">Kunstnere</a>
+      <a href="#/dato" data-section="dato">Dato-arkiv</a>
+    </nav>
+  </header>
+  <main id="app">
+    <p class="loading">Indlæser…</p>
+  </main>
+  <footer>
+    <p>Radio Arkivet for Radio Cecilia — opdateres automatisk hvert 10. sekund fra RadioKing.</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

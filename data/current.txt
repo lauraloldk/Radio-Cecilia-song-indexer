@@ -1,0 +1,10 @@
+{
+  "songId": "yazz__the-only-way-is-up",
+  "artistId": "yazz",
+  "artist": "Yazz",
+  "title": "The only way is up",
+  "cover": null,
+  "since": "2026-12-28T19:02:30+0000",
+  "detectedAt": "2026-12-28T19:02:32.431Z",
+  "premiere": true
+}
