@@ -54,6 +54,9 @@ faktisk er monteret på en persistent disk.
 - **`data-dir.js`** — vælger og initialiserer den fælles datamappe.
 - **`app.js` / `style.css`** — selve dashboardet (single-page app med
   hash-routing: Nu spiller, Sange, Kunstnere, Dato-arkiv).
+- **`archive-stats.js`** — beregner top 10 for et år eller en måned ud fra
+  dagsfilerne i den aktive datamappe, også på Render.
+- **`archive-browse.js`** — henter sideinddelt sanghistorik og kunstnerliste.
 
 ## Datafiler (`data/`)
 
@@ -82,4 +85,14 @@ forskellige kunstneres sange med samme titel aldrig bliver regnet som én og
 samme sang.
 
 Jingler/stations-ID (RadioKings `forced_title`) opdaterer "Nu spiller" men
-indekseres ikke som rigtige sange.
+indekseres ikke som rigtige sange. Det samme gælder `Radio Cecilia` uden
+kunstner. Tidligere gemte poster slettes ikke, men netop dette stations-ID
+udelades fra datoarkivets top 10-lister.
+
+Datoarkivet viser dage for det valgte år og den valgte måned samt særskilte
+top 10-lister over sange og kunstnere for både året og måneden. Listerne
+tæller registrerede afspilninger i dagsfilerne; manglende historik kan ikke
+medregnes. Sanghistorik og kunstnerlister vises sideinddelt.
+Sanghistorikken og kunstnerlisten henter kun den valgte side fra serveren.
+Den øvrige sangliste og kunstnerdetaljer henter stadig sang- og
+kunstnerfilerne i deres helhed af browseren.
