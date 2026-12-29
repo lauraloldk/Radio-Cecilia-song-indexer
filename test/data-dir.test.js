@@ -104,7 +104,23 @@ test("initialiserer, skriver og serverer arkivet fra datamappen uden at overskri
     assert.match(fs.readFileSync(path.join(dir, "artists.txt"), "utf8"), /Test Artist/);
     assert.match(fs.readFileSync(path.join(dir, "current.txt"), "utf8"), /Test Song/);
     const dates = JSON.parse(fs.readFileSync(path.join(dir, "dato", "index.txt"), "utf8"));
-    assert.ok(dates.some((date) => fs.readFileSync(path.join(dir, "dato", `${date}.txt`), "utf8").includes("Test Song")));
+    const playDate = dates.find((date) => fs.readFileSync(path.join(dir, "dato", `${date}.txt`), "utf8").includes("Test Song"));
+    assert.ok(playDate);
+    fs.writeFileSync(path.join(dir, "dato", "1901-01-01.txt"),
+      JSON.stringify({ songId: "test", artistId: "artist", artist: "Test Artist", title: "Test Song" }) + "\n");
+    const stats = await request(first.port, "/api/archive-stats?period=1901");
+    assert.equal(stats.status, 200);
+    assert.ok(JSON.parse(stats.body).songs.some((song) => song.title === "Test Song"));
+    assert.equal((await request(first.port, "/api/archive-stats?period=2026-99")).status, 400);
+    const history = await request(first.port, "/api/song-history?id=test-artist__test-song&page=1");
+    assert.equal(history.status, 200);
+    assert.equal(JSON.parse(history.body).song.title, "Test Song");
+    assert.equal((await request(first.port, "/api/song-history?id=missing")).status, 404);
+    assert.equal((await request(first.port, "/api/artists?page=0")).status, 400);
+    const artistPage = await request(first.port, "/api/artists?search=Test%20Artist&size=10");
+    assert.equal(JSON.parse(artistPage.body).artists[0].name, "Test Artist");
+    fs.writeFileSync(path.join(dir, "dato", "1901-01-02.txt"), "invalid json\n");
+    assert.equal((await request(first.port, "/api/archive-stats?period=1901")).status, 500);
 
     const status = await request(first.port, "/renderstatus/?test=1");
     assert.equal(status.status, 200);

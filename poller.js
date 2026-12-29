@@ -225,7 +225,7 @@ async function pollOnce(streamUrl) {
     if (!artist && !title) return; // stream offline / ingen metadata endnu
 
     const nowIso = new Date().toISOString();
-    const artistId = makeArtistId(artist || "ukendt");
+    const artistId = makeArtistId(artist);
     const songId = makeSongId(artistId, title || "ukendt");
     const previous = state.current;
     const isSameTrack = previous && previous.songId === songId;
@@ -236,7 +236,7 @@ async function pollOnce(streamUrl) {
 
     // RadioKing markerer jingler/stations-id'er med forced_title: de vises
     // stadig som "nu spiller", men indekseres ikke som rigtige sange.
-    if (track.forced_title) {
+    if (track.forced_title || songId === "ukendt-kunstner__radio-cecilia") {
       state.current = {
         songId,
         artistId,

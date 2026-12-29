@@ -298,13 +298,14 @@ async function renderSongList(app) {
 }
 
 async function renderSongDetail(app, id) {
-  const songs = await loadSongs();
-  const song = songs.find((s) => s.id === id);
-  if (!song) {
+  const first = await fetch(`/api/song-history?id=${encodeURIComponent(id)}&page=1`, { cache: "no-store" });
+  if (first.status === 404) {
     app.innerHTML = `<div class="breadcrumb"><a href="#/sange">← Sange</a></div><div class="card empty">Sangen blev ikke fundet.</div>`;
     return;
   }
-  const plays = (song.plays || []).slice().reverse();
+  if (!first.ok) throw new Error(`Sangen kunne ikke hentes (${first.status})`);
+  const initial = await first.json();
+  const song = initial.song;
   app.innerHTML = `
     <div class="breadcrumb"><a href="#/sange">← Sange</a></div>
     <div class="card now-playing">
@@ -323,54 +324,104 @@ async function renderSongDetail(app, id) {
       <h3 style="margin-top:0;">Afspilningshistorik</h3>
       <table>
         <thead><tr><th>Tidspunkt</th></tr></thead>
-        <tbody>${plays.map((p) => `<tr><td>${formatDateTime(p)}</td></tr>`).join("")}</tbody>
+        <tbody id="history-tbody"></tbody>
       </table>
+      <div class="list-summary" id="history-summary"></div>
+      <div class="pagination" id="history-pagination"></div>
     </div>
   `;
+  const tbody = app.querySelector("#history-tbody");
+  const pagination = app.querySelector("#history-pagination");
+  const summary = app.querySelector("#history-summary");
+  let generation = 0;
+  function draw(data) {
+    const start = (data.page - 1) * data.size;
+    tbody.innerHTML = data.plays.map((p) => `<tr><td>${formatDateTime(p)}</td></tr>`).join("");
+    summary.textContent = data.total ? `Viser ${start + 1}–${Math.min(start + data.size, data.total)} af ${data.total}` : "Ingen afspilninger.";
+    renderPagination(pagination, data.page, Math.ceil(data.total / data.size), async (next) => {
+      const requestGeneration = ++generation;
+      try {
+        const res = await fetch(`/api/song-history?id=${encodeURIComponent(id)}&page=${next}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Historikken kunne ikke hentes (${res.status})`);
+        const data = await res.json();
+        if (requestGeneration === generation) draw(data);
+      } catch (err) {
+        if (requestGeneration === generation) summary.textContent = err.message;
+      }
+    });
+  }
+  draw(initial);
 }
 
 async function renderArtistList(app) {
-  const [artists, songs] = await Promise.all([loadArtists(), loadSongs()]);
-  const songCountByArtist = new Map();
-  for (const s of songs) {
-    songCountByArtist.set(s.artistId, (songCountByArtist.get(s.artistId) || 0) + 1);
-  }
-
   app.innerHTML = `
     <div class="breadcrumb">Kunstnere</div>
     <div class="toolbar">
       <input type="search" id="artist-filter" placeholder="Søg efter kunstner…">
+      <select id="artist-pagesize" aria-label="Kunstnere pr. side">
+        ${PAGE_SIZE_OPTIONS.map((n) => `<option value="${n}"${n === DEFAULT_PAGE_SIZE ? " selected" : ""}>${n} pr. side</option>`).join("")}
+      </select>
     </div>
-    <div class="card"><table>
+    <div class="card"><div class="list-summary" id="artist-summary"></div><table>
       <thead><tr><th>Kunstner</th><th>Antal sange</th><th>Afspilninger</th><th>Første gang</th></tr></thead>
       <tbody id="artist-tbody"></tbody>
-    </table><div class="empty" id="artist-empty" style="display:none;">Ingen kunstnere matcher søgningen.</div></div>
+    </table><div class="empty" id="artist-empty" style="display:none;">Ingen kunstnere matcher søgningen.</div>
+    <div class="pagination" id="artist-pagination"></div></div>
   `;
 
   const tbody = app.querySelector("#artist-tbody");
   const emptyEl = app.querySelector("#artist-empty");
   const filterEl = app.querySelector("#artist-filter");
-
-  function draw() {
-    const term = filterEl.value.trim().toLowerCase();
-    const rows = artists
-      .filter((a) => !term || a.name.toLowerCase().includes(term))
-      .sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+  const pageSizeEl = app.querySelector("#artist-pagesize");
+  const summaryEl = app.querySelector("#artist-summary");
+  const paginationEl = app.querySelector("#artist-pagination");
+  let currentPage = 1;
+  let generation = 0;
+  let timer;
+  async function draw() {
+    const requestGeneration = ++generation;
+    const params = new URLSearchParams({ search: filterEl.value.trim(), page: String(currentPage), size: pageSizeEl.value });
+    let data;
+    try {
+      const res = await fetch(`/api/artists?${params}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`Kunstnere kunne ikke hentes (${res.status})`);
+      data = await res.json();
+    } catch (err) {
+      if (requestGeneration === generation) summaryEl.textContent = err.message;
+      return;
+    }
+    if (requestGeneration !== generation) return;
+    const rows = data.artists;
+    const pageSize = Number(pageSizeEl.value);
+    const totalPages = Math.max(1, Math.ceil(data.total / pageSize));
+    currentPage = data.page;
+    const start = (currentPage - 1) * pageSize;
     tbody.innerHTML = rows
       .map(
         (a) => `<tr>
           <td>${artistLink(a.id, a.name)}</td>
-          <td>${songCountByArtist.get(a.id) || 0}</td>
+          <td>${a.songCount}</td>
           <td>${a.playCount || 0}</td>
           <td>${formatDateTime(a.firstSeen)}</td>
         </tr>`
       )
       .join("");
     emptyEl.style.display = rows.length ? "none" : "block";
+    summaryEl.textContent = data.total ? `Viser ${start + 1}–${Math.min(start + pageSize, data.total)} af ${data.total}` : "";
+    renderPagination(paginationEl, currentPage, totalPages, (page) => {
+      currentPage = page;
+      draw();
+    });
   }
 
-  filterEl.addEventListener("input", draw);
-  draw();
+  filterEl.addEventListener("input", () => {
+    currentPage = 1;
+    generation++;
+    clearTimeout(timer);
+    timer = setTimeout(draw, 200);
+  });
+  pageSizeEl.addEventListener("change", () => { clearTimeout(timer); currentPage = 1; draw(); });
+  await draw();
 }
 
 async function renderArtistDetail(app, id) {
@@ -398,26 +449,100 @@ async function renderArtistDetail(app, id) {
       <h3 style="margin-top:0;">Sange</h3>
       <table>
         <thead><tr><th>Titel</th><th>Afspilninger</th><th>Premiere</th></tr></thead>
-        <tbody>${artistSongs
-          .map(
-            (s) => `<tr><td>${songLink(s.id, s.title)}</td><td>${s.playCount || 0}</td><td>${formatDateTime(s.firstSeen)}</td></tr>`
-          )
-          .join("")}</tbody>
+        <tbody id="artist-songs-tbody"></tbody>
       </table>
+      <div class="list-summary" id="artist-songs-summary"></div>
+      <div class="pagination" id="artist-songs-pagination"></div>
     </div>
   `;
+  let page = 1;
+  function draw() {
+    const start = (page - 1) * DEFAULT_PAGE_SIZE;
+    app.querySelector("#artist-songs-tbody").innerHTML = artistSongs.slice(start, start + DEFAULT_PAGE_SIZE)
+      .map((s) => `<tr><td>${songLink(s.id, s.title)}</td><td>${s.playCount || 0}</td><td>${formatDateTime(s.firstSeen)}</td></tr>`).join("");
+    app.querySelector("#artist-songs-summary").textContent = artistSongs.length
+      ? `Viser ${start + 1}–${Math.min(start + DEFAULT_PAGE_SIZE, artistSongs.length)} af ${artistSongs.length}` : "Ingen sange.";
+    renderPagination(app.querySelector("#artist-songs-pagination"), page, Math.ceil(artistSongs.length / DEFAULT_PAGE_SIZE), (next) => {
+      page = next;
+      draw();
+    });
+  }
+  draw();
 }
 
 async function renderDatoIndexView(app) {
-  const dates = await loadDatoIndex();
+  const text = await fetchText(`${DATA_BASE}/dato/index.txt`);
+  const dates = (text.trim() ? JSON.parse(text) : [])
+    .filter((date) => typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date))
+    .sort().reverse();
+  if (!dates.length) {
+    app.innerHTML = `<div class="breadcrumb">Dato-arkiv</div><div class="card empty">Ingen dage er indekseret endnu.</div>`;
+    return;
+  }
+  const years = [...new Set(dates.map((date) => date.slice(0, 4)))];
   app.innerHTML = `
     <div class="breadcrumb">Dato-arkiv</div>
+    <div class="toolbar">
+      <label>År <select id="archive-year">${years.map((year) => `<option value="${year}">${year}</option>`).join("")}</select></label>
+      <label>Måned <select id="archive-month"></select></label>
+    </div>
+    <div class="card"><h3>Dage</h3><ul class="date-list" id="archive-days"></ul></div>
     <div class="card">
-      ${dates.length
-        ? `<ul class="date-list">${dates.map((d) => `<li><a href="#/dato/${d}">${escapeHtml(d)}</a></li>`).join("")}</ul>`
-        : `<div class="empty">Ingen dage er indekseret endnu.</div>`}
+      <h3 id="year-heading"></h3><div id="year-stats" class="loading">Indlæser…</div>
+    </div>
+    <div class="card">
+      <h3 id="month-heading"></h3><div id="month-stats" class="loading">Indlæser…</div>
     </div>
   `;
+  const yearEl = app.querySelector("#archive-year");
+  const monthEl = app.querySelector("#archive-month");
+  let generation = 0;
+  function drawMonths() {
+    const months = [...new Set(dates.filter((date) => date.startsWith(`${yearEl.value}-`))
+      .map((date) => date.slice(5, 7)))];
+    monthEl.innerHTML = months.map((month) => {
+      const label = new Date(Date.UTC(2020, Number(month) - 1, 1))
+        .toLocaleDateString("da-DK", { month: "long", timeZone: "UTC" });
+      return `<option value="${month}">${escapeHtml(label)}</option>`;
+    }).join("");
+  }
+  function list(title, entries, link) {
+    return `<h4>${title}</h4>` + (entries.length
+      ? `<ol>${entries.map((entry) => `<li>${link(entry)} — ${entry.count} afspilninger</li>`).join("")}</ol>`
+      : "<p>Ingen afspilninger i perioden.</p>");
+  }
+  async function loadStats(period, target, requestGeneration) {
+    target.className = "loading";
+    target.textContent = "Indlæser…";
+    try {
+      const res = await fetch(`/api/archive-stats?period=${encodeURIComponent(period)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`Statistik kunne ikke hentes (${res.status})`);
+      const stats = await res.json();
+      if (requestGeneration !== generation) return;
+      target.className = "";
+      target.innerHTML = list("Top 10 sange", stats.songs, (song) => `${songLink(song.id, song.title)} — ${escapeHtml(song.artist)}`) +
+        list("Top 10 kunstnere", stats.artists, (artist) => artistLink(artist.id, artist.name));
+    } catch (err) {
+      if (requestGeneration !== generation) return;
+      target.className = "error";
+      target.textContent = err.message;
+    }
+  }
+  function draw() {
+    const requestGeneration = ++generation;
+    const year = yearEl.value;
+    const month = `${year}-${monthEl.value}`;
+    app.querySelector("#archive-days").innerHTML = dates.filter((date) => date.startsWith(`${month}-`))
+      .map((date) => `<li><a href="#/dato/${date}">${escapeHtml(date)}</a></li>`).join("");
+    app.querySelector("#year-heading").textContent = `År ${year}`;
+    app.querySelector("#month-heading").textContent = `Måned ${month}`;
+    loadStats(year, app.querySelector("#year-stats"), requestGeneration);
+    loadStats(month, app.querySelector("#month-stats"), requestGeneration);
+  }
+  yearEl.addEventListener("change", () => { drawMonths(); draw(); });
+  monthEl.addEventListener("change", draw);
+  drawMonths();
+  draw();
 }
 
 function renderDatoTable(entries) {
