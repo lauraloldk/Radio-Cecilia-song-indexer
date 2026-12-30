@@ -122,7 +122,7 @@ function rotationLabel(plays, now = Date.now()) {
   if (month === 0) return { key: "out", name: "Ude af rotation" };
   if (within(3) >= 2) return { key: "hot", name: "Hot Hits" };
   if (within(7) >= 2) return { key: "steady", name: "Vedvarende" };
-  if (month === 1) return { key: "rare", name: "Rare hits" };
+  if (month === 1 && within(7) === 0) return { key: "rare", name: "Rare hits" };
   return { key: "pearl", name: "Perler" };
 }
 
