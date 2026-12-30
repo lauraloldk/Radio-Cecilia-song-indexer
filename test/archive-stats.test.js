@@ -77,7 +77,9 @@ test("rotationslabels følger reglerne for 3, 7 og 30 dage", () => {
   assert.equal(label(1, 2), "hot");
   assert.equal(label(1, 5), "steady");
   assert.equal(label(2, 20), "pearl");
-  assert.equal(label(2), "rare");
+  assert.equal(label(2), "pearl");
+  assert.equal(label(7), "pearl");
+  assert.equal(label(7 + 1 / 86400000), "rare");
   assert.equal(label(20), "rare");
   assert.equal(label(40), "out");
   assert.equal(label(), "out");

@@ -100,8 +100,8 @@ og 30 dage. Første regel der passer gælder:
 1. **Hot Hits**: mindst 2 afspilninger på 3 dage.
 2. **Vedvarende**: mindst 2 afspilninger på 7 dage.
 3. **Ude af rotation**: ingen afspilninger i 30 dage.
-4. **Rare hits**: præcis 1 afspilning i 30 dage.
-5. **Perler**: resten (flere på en måned, men højst 1 den seneste uge).
+4. **Rare hits**: præcis 1 afspilning i 30 dage, og ingen i de seneste 7 dage.
+5. **Perler**: resten (højst 1 afspilning den seneste uge).
 
 Top 10-listerne
 tæller registrerede afspilninger i dagsfilerne; manglende historik kan ikke
