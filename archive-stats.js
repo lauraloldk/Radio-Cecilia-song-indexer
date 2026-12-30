@@ -16,7 +16,10 @@ async function getArchiveStats(period) {
     .map((entry) => entry.name).sort();
   const songs = new Map();
   const artists = new Map();
+  const premieres = {};
   for (const file of files) {
+    const date = file.slice(0, -4);
+    premieres[date] = 0;
     const lines = readline.createInterface({
       input: fs.createReadStream(path.join(dir, file), { encoding: "utf8" }),
       crlfDelay: Infinity
@@ -36,6 +39,7 @@ async function getArchiveStats(period) {
         throw new Error(`Ugyldig afspilning i ${file}, linje ${lineNumber}`);
       }
       if (play.songId === "ukendt-kunstner__radio-cecilia") continue;
+      if (play.premiere === true) premieres[date]++;
       const song = songs.get(play.songId) || {
         id: play.songId, title: play.title, artist: play.artist, count: 0
       };
@@ -49,7 +53,7 @@ async function getArchiveStats(period) {
   const top = (map) => [...map.values()]
     .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id, "da"))
     .slice(0, 10);
-  return { period, songs: top(songs), artists: top(artists) };
+  return { period, songs: top(songs), artists: top(artists), premieres };
 }
 
 module.exports = { getArchiveStats };

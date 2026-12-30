@@ -89,8 +89,21 @@ indekseres ikke som rigtige sange. Det samme gælder `Radio Cecilia` uden
 kunstner. Tidligere gemte poster slettes ikke, men netop dette stations-ID
 udelades fra datoarkivets top 10-lister.
 
-Datoarkivet viser dage for det valgte år og den valgte måned samt særskilte
-top 10-lister over sange og kunstnere for både året og måneden. Listerne
+Datoarkivet viser dage for det valgte år og den valgte måned samt top 10-lister
+over sange og kunstnere. Månedens lister vises automatisk; årets hentes først,
+når man trykker på knappen. Dagsknapperne er grå uden premierer, lysegrønne ved
+1–4 og grønne ved 5 eller flere.
+
+Sanglisten og kunstnersider viser et rotationslabel, målt over de seneste 3, 7
+og 30 dage. Første regel der passer gælder:
+
+1. **Hot Hits**: mindst 2 afspilninger på 3 dage.
+2. **Vedvarende**: mindst 2 afspilninger på 7 dage.
+3. **Ude af rotation**: ingen afspilninger i 30 dage.
+4. **Rare hits**: præcis 1 afspilning i 30 dage.
+5. **Perler**: resten (flere på en måned, men højst 1 den seneste uge).
+
+Top 10-listerne
 tæller registrerede afspilninger i dagsfilerne; manglende historik kan ikke
 medregnes. Sanghistorik og kunstnerlister vises sideinddelt.
 Sanghistorikken og kunstnerlisten henter kun den valgte side fra serveren.
