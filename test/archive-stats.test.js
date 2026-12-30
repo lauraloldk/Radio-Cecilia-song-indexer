@@ -48,6 +48,39 @@ test("toplister tæller afspilninger pr. år og måned i den valgte datamappe", 
   assert.ok(!result.year.songs.some((song) => song.id === "ukendt-kunstner__radio-cecilia"));
   assert.deepEqual(result.empty.songs, []);
   assert.equal(result.invalid, true);
+  assert.deepEqual(result.month.premieres, { "2026-01-01": 0 });
+});
+
+test("premierer tælles pr. dag uden stations-ID", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "radio-premieres-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, "dato"));
+  const play = (songId, premiere) =>
+    JSON.stringify({ songId, artistId: "x", artist: "X", title: songId, premiere });
+  fs.writeFileSync(path.join(dir, "dato", "2026-01-02.txt"),
+    [play("a", true), play("b", true), play("a", false), play("ukendt-kunstner__radio-cecilia", true)].join("\n"));
+  const script = `require("./archive-stats").getArchiveStats("2026-01")
+    .then((r) => console.log(JSON.stringify(r.premieres)));`;
+  const output = execFileSync(process.execPath, ["-e", script], {
+    cwd: root, env: { ...process.env, RENDER: "true", DATA_DIR: dir }, encoding: "utf8"
+  });
+  assert.deepEqual(JSON.parse(output), { "2026-01-02": 2 });
+});
+
+test("rotationslabels følger reglerne for 3, 7 og 30 dage", () => {
+  const source = fs.readFileSync(path.join(root, "app.js"), "utf8");
+  const [fn] = source.match(/function rotationLabel[\s\S]*?\r?\n}/);
+  const rotationLabel = new Function(`${fn}; return rotationLabel;`)();
+  const now = Date.parse("2026-06-30T12:00:00Z");
+  const label = (...daysAgo) => rotationLabel(
+    daysAgo.map((d) => new Date(now - d * 86400000).toISOString()), now).key;
+  assert.equal(label(1, 2), "hot");
+  assert.equal(label(1, 5), "steady");
+  assert.equal(label(2, 20), "pearl");
+  assert.equal(label(2), "rare");
+  assert.equal(label(20), "rare");
+  assert.equal(label(40), "out");
+  assert.equal(label(), "out");
 });
 
 test("stations-ID uden kunstner indekseres ikke, men en kunstners sang bevares", (t) => {

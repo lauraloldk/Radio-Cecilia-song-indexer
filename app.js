@@ -115,6 +115,22 @@ function artistLink(id, label) {
   return `<a href="#/kunstner/${encodeURIComponent(id)}">${escapeHtml(label)}</a>`;
 }
 
+/** Rullende vinduer målt fra nu; første regel der passer vinder. */
+function rotationLabel(plays, now = Date.now()) {
+  const within = (days) => (plays || []).filter((p) => now - Date.parse(p) <= days * 86400000).length;
+  const month = within(30);
+  if (month === 0) return { key: "out", name: "Ude af rotation" };
+  if (within(3) >= 2) return { key: "hot", name: "Hot Hits" };
+  if (within(7) >= 2) return { key: "steady", name: "Vedvarende" };
+  if (month === 1) return { key: "rare", name: "Rare hits" };
+  return { key: "pearl", name: "Perler" };
+}
+
+function rotationBadge(plays) {
+  const { key, name } = rotationLabel(plays);
+  return `<span class="badge rotation-${key}">${name}</span>`;
+}
+
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 250, 500];
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -218,7 +234,7 @@ async function renderSongList(app) {
     <div class="card">
       <div class="list-summary" id="song-summary"></div>
       <table id="song-table">
-        <thead><tr><th>Titel</th><th>Kunstner</th><th>Afspilninger</th><th>Premiere</th><th>Sidst spillet</th></tr></thead>
+        <thead><tr><th>Titel</th><th>Kunstner</th><th>Rotation</th><th>Afspilninger</th><th>Premiere</th><th>Sidst spillet</th></tr></thead>
         <tbody></tbody>
       </table>
       <div class="empty" id="song-empty" style="display:none;">Ingen sange matcher søgningen.</div>
@@ -263,6 +279,7 @@ async function renderSongList(app) {
         (s) => `<tr>
           <td>${songLink(s.id, s.title)}</td>
           <td>${artistLink(s.artistId, s.artist)}</td>
+          <td>${rotationBadge(s.plays)}</td>
           <td>${s.playCount || 0}</td>
           <td>${formatDateTime(s.firstSeen)}</td>
           <td>${formatDateTime(s.lastSeen)}</td>
@@ -448,7 +465,7 @@ async function renderArtistDetail(app, id) {
     <div class="card">
       <h3 style="margin-top:0;">Sange</h3>
       <table>
-        <thead><tr><th>Titel</th><th>Afspilninger</th><th>Premiere</th></tr></thead>
+        <thead><tr><th>Titel</th><th>Rotation</th><th>Afspilninger</th><th>Premiere</th></tr></thead>
         <tbody id="artist-songs-tbody"></tbody>
       </table>
       <div class="list-summary" id="artist-songs-summary"></div>
@@ -459,7 +476,7 @@ async function renderArtistDetail(app, id) {
   function draw() {
     const start = (page - 1) * DEFAULT_PAGE_SIZE;
     app.querySelector("#artist-songs-tbody").innerHTML = artistSongs.slice(start, start + DEFAULT_PAGE_SIZE)
-      .map((s) => `<tr><td>${songLink(s.id, s.title)}</td><td>${s.playCount || 0}</td><td>${formatDateTime(s.firstSeen)}</td></tr>`).join("");
+      .map((s) => `<tr><td>${songLink(s.id, s.title)}</td><td>${rotationBadge(s.plays)}</td><td>${s.playCount || 0}</td><td>${formatDateTime(s.firstSeen)}</td></tr>`).join("");
     app.querySelector("#artist-songs-summary").textContent = artistSongs.length
       ? `Viser ${start + 1}–${Math.min(start + DEFAULT_PAGE_SIZE, artistSongs.length)} af ${artistSongs.length}` : "Ingen sange.";
     renderPagination(app.querySelector("#artist-songs-pagination"), page, Math.ceil(artistSongs.length / DEFAULT_PAGE_SIZE), (next) => {
@@ -486,9 +503,17 @@ async function renderDatoIndexView(app) {
       <label>År <select id="archive-year">${years.map((year) => `<option value="${year}">${year}</option>`).join("")}</select></label>
       <label>Måned <select id="archive-month"></select></label>
     </div>
-    <div class="card"><h3>Dage</h3><ul class="date-list" id="archive-days"></ul></div>
+    <div class="card"><h3>Dage</h3><ul class="date-list" id="archive-days"></ul>
+      <div class="list-summary day-legend">
+        <span class="premiere-none">Ingen premierer</span>
+        <span class="premiere-few">1–4 premierer</span>
+        <span class="premiere-many">5+ premierer</span>
+      </div>
+    </div>
     <div class="card">
-      <h3 id="year-heading"></h3><div id="year-stats" class="loading">Indlæser…</div>
+      <h3 id="year-heading"></h3>
+      <button type="button" class="page-btn" id="year-button">Vis top 10 for året</button>
+      <div id="year-stats"></div>
     </div>
     <div class="card">
       <h3 id="month-heading"></h3><div id="month-stats" class="loading">Indlæser…</div>
@@ -496,7 +521,25 @@ async function renderDatoIndexView(app) {
   `;
   const yearEl = app.querySelector("#archive-year");
   const monthEl = app.querySelector("#archive-month");
+  const yearButton = app.querySelector("#year-button");
+  const yearStats = app.querySelector("#year-stats");
   let generation = 0;
+  let yearGeneration = 0;
+  function colorDays(premieres) {
+    app.querySelectorAll("#archive-days a").forEach((link) => {
+      const count = premieres[link.textContent];
+      if (count === undefined) return;
+      link.className = count >= 5 ? "premiere-many" : count >= 1 ? "premiere-few" : "premiere-none";
+      link.title = `${count} premierer`;
+    });
+  }
+  function resetYear() {
+    yearGeneration++;
+    yearButton.hidden = false;
+    yearButton.disabled = false;
+    yearStats.className = "";
+    yearStats.textContent = "";
+  }
   function drawMonths() {
     const months = [...new Set(dates.filter((date) => date.startsWith(`${yearEl.value}-`))
       .map((date) => date.slice(5, 7)))];
@@ -511,19 +554,20 @@ async function renderDatoIndexView(app) {
       ? `<ol>${entries.map((entry) => `<li>${link(entry)} — ${entry.count} afspilninger</li>`).join("")}</ol>`
       : "<p>Ingen afspilninger i perioden.</p>");
   }
-  async function loadStats(period, target, requestGeneration) {
+  async function loadStats(period, target, isStale) {
     target.className = "loading";
     target.textContent = "Indlæser…";
     try {
       const res = await fetch(`/api/archive-stats?period=${encodeURIComponent(period)}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`Statistik kunne ikke hentes (${res.status})`);
       const stats = await res.json();
-      if (requestGeneration !== generation) return;
+      if (isStale()) return;
       target.className = "";
       target.innerHTML = list("Top 10 sange", stats.songs, (song) => `${songLink(song.id, song.title)} — ${escapeHtml(song.artist)}`) +
         list("Top 10 kunstnere", stats.artists, (artist) => artistLink(artist.id, artist.name));
+      return stats;
     } catch (err) {
-      if (requestGeneration !== generation) return;
+      if (isStale()) return;
       target.className = "error";
       target.textContent = err.message;
     }
@@ -536,10 +580,18 @@ async function renderDatoIndexView(app) {
       .map((date) => `<li><a href="#/dato/${date}">${escapeHtml(date)}</a></li>`).join("");
     app.querySelector("#year-heading").textContent = `År ${year}`;
     app.querySelector("#month-heading").textContent = `Måned ${month}`;
-    loadStats(year, app.querySelector("#year-stats"), requestGeneration);
-    loadStats(month, app.querySelector("#month-stats"), requestGeneration);
+    loadStats(month, app.querySelector("#month-stats"), () => requestGeneration !== generation)
+      .then((stats) => { if (stats) colorDays(stats.premieres); });
   }
-  yearEl.addEventListener("change", () => { drawMonths(); draw(); });
+  yearButton.addEventListener("click", async () => {
+    const requestGeneration = ++yearGeneration;
+    yearButton.disabled = true;
+    const stats = await loadStats(yearEl.value, yearStats, () => requestGeneration !== yearGeneration);
+    if (requestGeneration !== yearGeneration) return;
+    yearButton.disabled = false;
+    yearButton.hidden = Boolean(stats);
+  });
+  yearEl.addEventListener("change", () => { resetYear(); drawMonths(); draw(); });
   monthEl.addEventListener("change", draw);
   drawMonths();
   draw();

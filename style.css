@@ -288,3 +288,46 @@ ul.date-list li a:hover {
   background: var(--accent-soft);
   text-decoration: none;
 }
+
+.premiere-none,
+ul.date-list li a.premiere-none {
+  background: #3a3c47;
+}
+
+.premiere-few,
+ul.date-list li a.premiere-few {
+  background: #2b4d3a;
+}
+
+.premiere-many,
+ul.date-list li a.premiere-many {
+  background: #1f7a45;
+}
+
+ul.date-list li a:hover {
+  filter: brightness(1.25);
+}
+
+.day-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+}
+
+.day-legend span {
+  color: var(--text);
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+}
+
+[class*="badge rotation-"] {
+  margin-left: 0;
+  white-space: nowrap;
+}
+
+.rotation-hot { background: var(--accent-soft); color: var(--accent); }
+.rotation-steady { background: rgba(70, 199, 124, 0.18); color: var(--premiere); }
+.rotation-pearl { background: rgba(120, 170, 255, 0.18); color: #9dc1ff; }
+.rotation-rare { background: rgba(230, 190, 80, 0.18); color: #f0cc6a; }
+.rotation-out { background: var(--panel-alt); color: var(--muted); }
