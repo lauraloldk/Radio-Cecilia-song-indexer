@@ -94,14 +94,8 @@ over sange og kunstnere. Månedens lister vises automatisk; årets hentes først
 når man trykker på knappen. Dagsknapperne er grå uden premierer, lysegrønne ved
 1–4 og grønne ved 5 eller flere.
 
-Sanglisten og kunstnersider viser et rotationslabel, målt over de seneste 3, 7
-og 30 dage. Første regel der passer gælder:
-
-1. **Hot Hits**: mindst 2 afspilninger på 3 dage.
-2. **Vedvarende**: mindst 2 afspilninger på 7 dage.
-3. **Ude af rotation**: ingen afspilninger i 30 dage.
-4. **Rare hits**: præcis 1 afspilning i 30 dage, og ingen i de seneste 7 dage.
-5. **Perler**: resten (højst 1 afspilning den seneste uge).
+Sanglisten kan sorteres efter seneste afspilning, med enten senest eller
+længst tid siden spillede sange først. Sange uden en gyldig dato vises sidst.
 
 Top 10-listerne
 tæller registrerede afspilninger i dagsfilerne; manglende historik kan ikke

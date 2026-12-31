@@ -67,24 +67,6 @@ test("premierer tælles pr. dag uden stations-ID", (t) => {
   assert.deepEqual(JSON.parse(output), { "2026-01-02": 2 });
 });
 
-test("rotationslabels følger reglerne for 3, 7 og 30 dage", () => {
-  const source = fs.readFileSync(path.join(root, "app.js"), "utf8");
-  const [fn] = source.match(/function rotationLabel[\s\S]*?\r?\n}/);
-  const rotationLabel = new Function(`${fn}; return rotationLabel;`)();
-  const now = Date.parse("2026-06-30T12:00:00Z");
-  const label = (...daysAgo) => rotationLabel(
-    daysAgo.map((d) => new Date(now - d * 86400000).toISOString()), now).key;
-  assert.equal(label(1, 2), "hot");
-  assert.equal(label(1, 5), "steady");
-  assert.equal(label(2, 20), "pearl");
-  assert.equal(label(2), "pearl");
-  assert.equal(label(7), "pearl");
-  assert.equal(label(7 + 1 / 86400000), "rare");
-  assert.equal(label(20), "rare");
-  assert.equal(label(40), "out");
-  assert.equal(label(), "out");
-});
-
 test("stations-ID uden kunstner indekseres ikke, men en kunstners sang bevares", (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "radio-jingle-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
