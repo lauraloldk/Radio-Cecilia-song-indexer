@@ -320,14 +320,3 @@ ul.date-list li a:hover {
   padding: 0.2rem 0.6rem;
   border-radius: 8px;
 }
-
-[class*="badge rotation-"] {
-  margin-left: 0;
-  white-space: nowrap;
-}
-
-.rotation-hot { background: var(--accent-soft); color: var(--accent); }
-.rotation-steady { background: rgba(70, 199, 124, 0.18); color: var(--premiere); }
-.rotation-pearl { background: rgba(120, 170, 255, 0.18); color: #9dc1ff; }
-.rotation-rare { background: rgba(230, 190, 80, 0.18); color: #f0cc6a; }
-.rotation-out { background: var(--panel-alt); color: var(--muted); }

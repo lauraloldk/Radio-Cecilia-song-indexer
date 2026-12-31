@@ -115,22 +115,6 @@ function artistLink(id, label) {
   return `<a href="#/kunstner/${encodeURIComponent(id)}">${escapeHtml(label)}</a>`;
 }
 
-/** Rullende vinduer målt fra nu; første regel der passer vinder. */
-function rotationLabel(plays, now = Date.now()) {
-  const within = (days) => (plays || []).filter((p) => now - Date.parse(p) <= days * 86400000).length;
-  const month = within(30);
-  if (month === 0) return { key: "out", name: "Ude af rotation" };
-  if (within(3) >= 2) return { key: "hot", name: "Hot Hits" };
-  if (within(7) >= 2) return { key: "steady", name: "Vedvarende" };
-  if (month === 1 && within(7) === 0) return { key: "rare", name: "Rare hits" };
-  return { key: "pearl", name: "Perler" };
-}
-
-function rotationBadge(plays) {
-  const { key, name } = rotationLabel(plays);
-  return `<span class="badge rotation-${key}">${name}</span>`;
-}
-
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 250, 500];
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -224,6 +208,8 @@ async function renderSongList(app) {
         <option value="title-asc">Titel (A-Å)</option>
         <option value="first-desc">Nyeste premiere</option>
         <option value="first-asc">Ældste premiere</option>
+        <option value="last-desc">Senest spillet først</option>
+        <option value="last-asc">Længst tid siden spillet først</option>
       </select>
       <select id="song-pagesize">
         ${PAGE_SIZE_OPTIONS.map(
@@ -234,7 +220,7 @@ async function renderSongList(app) {
     <div class="card">
       <div class="list-summary" id="song-summary"></div>
       <table id="song-table">
-        <thead><tr><th>Titel</th><th>Kunstner</th><th>Rotation</th><th>Afspilninger</th><th>Premiere</th><th>Sidst spillet</th></tr></thead>
+        <thead><tr><th>Titel</th><th>Kunstner</th><th>Afspilninger</th><th>Premiere</th><th>Sidst spillet</th></tr></thead>
         <tbody></tbody>
       </table>
       <div class="empty" id="song-empty" style="display:none;">Ingen sange matcher søgningen.</div>
@@ -263,6 +249,13 @@ async function renderSongList(app) {
       if (sortMode === "title-asc") return a.title.localeCompare(b.title, "da");
       if (sortMode === "first-desc") return new Date(b.firstSeen) - new Date(a.firstSeen);
       if (sortMode === "first-asc") return new Date(a.firstSeen) - new Date(b.firstSeen);
+      if (sortMode === "last-desc" || sortMode === "last-asc") {
+        const aTime = Date.parse(a.lastSeen);
+        const bTime = Date.parse(b.lastSeen);
+        if (Number.isNaN(aTime)) return Number.isNaN(bTime) ? 0 : 1;
+        if (Number.isNaN(bTime)) return -1;
+        return sortMode === "last-desc" ? bTime - aTime : aTime - bTime;
+      }
       return (b.playCount || 0) - (a.playCount || 0);
     });
 
@@ -279,7 +272,6 @@ async function renderSongList(app) {
         (s) => `<tr>
           <td>${songLink(s.id, s.title)}</td>
           <td>${artistLink(s.artistId, s.artist)}</td>
-          <td>${rotationBadge(s.plays)}</td>
           <td>${s.playCount || 0}</td>
           <td>${formatDateTime(s.firstSeen)}</td>
           <td>${formatDateTime(s.lastSeen)}</td>
@@ -465,7 +457,7 @@ async function renderArtistDetail(app, id) {
     <div class="card">
       <h3 style="margin-top:0;">Sange</h3>
       <table>
-        <thead><tr><th>Titel</th><th>Rotation</th><th>Afspilninger</th><th>Premiere</th></tr></thead>
+        <thead><tr><th>Titel</th><th>Afspilninger</th><th>Premiere</th></tr></thead>
         <tbody id="artist-songs-tbody"></tbody>
       </table>
       <div class="list-summary" id="artist-songs-summary"></div>
@@ -476,7 +468,7 @@ async function renderArtistDetail(app, id) {
   function draw() {
     const start = (page - 1) * DEFAULT_PAGE_SIZE;
     app.querySelector("#artist-songs-tbody").innerHTML = artistSongs.slice(start, start + DEFAULT_PAGE_SIZE)
-      .map((s) => `<tr><td>${songLink(s.id, s.title)}</td><td>${rotationBadge(s.plays)}</td><td>${s.playCount || 0}</td><td>${formatDateTime(s.firstSeen)}</td></tr>`).join("");
+      .map((s) => `<tr><td>${songLink(s.id, s.title)}</td><td>${s.playCount || 0}</td><td>${formatDateTime(s.firstSeen)}</td></tr>`).join("");
     app.querySelector("#artist-songs-summary").textContent = artistSongs.length
       ? `Viser ${start + 1}–${Math.min(start + DEFAULT_PAGE_SIZE, artistSongs.length)} af ${artistSongs.length}` : "Ingen sange.";
     renderPagination(app.querySelector("#artist-songs-pagination"), page, Math.ceil(artistSongs.length / DEFAULT_PAGE_SIZE), (next) => {
